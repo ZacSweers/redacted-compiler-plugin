@@ -5,7 +5,7 @@ Changelog
 --------------
 
 - Build against Kotlin `2.5.0`.
-- Remove `watchosArm32` target.
+- Remove `watchosArm32`, `androidNativeArm32`, `androidNativeArm64`, `androidNativeX86`, `androidNativeX64` targets.
 - Raise target Kotlin version min to 2.2.
 
 1.18.0
