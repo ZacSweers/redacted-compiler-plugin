@@ -4,7 +4,9 @@ Changelog
 **Unreleased**
 --------------
 
-- Build against Kotlin `2.4.20`.
+- Build against Kotlin `2.5.0`.
+- Remove `watchosArm32` target.
+- Raise target Kotlin version min to 2.2.
 
 1.18.0
 ------
