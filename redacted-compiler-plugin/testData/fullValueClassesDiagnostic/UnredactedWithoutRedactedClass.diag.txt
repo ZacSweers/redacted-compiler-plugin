@@ -1,0 +1,1 @@
+/UnredactedWithoutRedactedClass.kt:4:13: error: @Unredacted should only be applied to properties in a class or a supertype is marked @Redacted.
