@@ -12,6 +12,9 @@ fun main() {
     ) {
       testClass<AbstractJvmBoxTest> { model("box") }
       testClass<AbstractDiagnosticTest> { model("diagnostic") }
+      // Kept outside "box" and "diagnostic" because those models include subdirectories.
+      testClass<AbstractFullValueClassesJvmBoxTest> { model("fullValueClassesBox") }
+      testClass<AbstractFullValueClassesDiagnosticTest> { model("fullValueClassesDiagnostic") }
     }
   }
 }
