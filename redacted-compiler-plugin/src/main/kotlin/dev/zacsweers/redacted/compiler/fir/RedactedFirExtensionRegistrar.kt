@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.processAllDeclarations
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
+import org.jetbrains.kotlin.fir.declarations.utils.fromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.isEnumClass
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isExtension
@@ -156,7 +157,7 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
         )
         return
       }
-      if (declaration.isInlineOrValue && !classIsRedacted) {
+      if (declaration.hasRedundantValuePropertyAnnotation(classIsRedacted, anyRedacted, properties)) {
         reporter.reportOn(
           declaration.source,
           RedactedDiagnostics.REDACTED_ERROR,
@@ -283,6 +284,23 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
     } else {
       null
     }
+  }
+
+  /**
+   * True if this is a single-property value class with `@Redacted` on its property. That class
+   * prints only the one property, so annotating the class does the same thing. Value classes with
+   * multiple properties (Kotlin 2.5.0+) can redact properties individually.
+   */
+  private fun FirClass.hasRedundantValuePropertyAnnotation(
+    classIsRedacted: Boolean,
+    anyPropertyRedacted: Boolean,
+    properties: List<FirPropertySymbol>,
+  ): Boolean {
+    if (!isInlineOrValue) return false
+    if (classIsRedacted) return false
+    if (!anyPropertyRedacted) return false
+    val constructorPropertyCount = properties.count { it.fromPrimaryConstructor }
+    return constructorPropertyCount == 1
   }
 
   private val FirClass.isInstantiableEnum: Boolean

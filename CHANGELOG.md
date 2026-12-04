@@ -4,6 +4,9 @@ Changelog
 **Unreleased**
 --------------
 
+- Support value classes with multiple properties (Kotlin 2.5.0's `FullValueClasses` feature). These classes can use `@Redacted` and `@Unredacted` on individual properties.
+- Allow value classes to inherit redaction from a `@Redacted` supertype. Before, this reported an `@null is redundant` error.
+
 1.19.0
 ------
 
