@@ -111,22 +111,31 @@ subprojects {
 dependencies { dokka(project(":redacted-compiler-plugin-annotations")) }
 
 // Force patched versions of transitive npm dependencies from the Kotlin/JS test toolchain (karma,
-// mocha, webpack). Dependabot flags these in kotlin-js-store/package-lock.json. Keys with a
-// `@major` suffix only override that major line so other dependents keep their compatible version.
-// minimatch 9.x and serialize-javascript 6.x have no patched release, so they move to the next
-// patched major.
+// mocha, webpack). Dependabot and `npm audit` flag these in kotlin-js-store/package-lock.json. Keys
+// with a `@major` suffix only override that major line so other dependents keep their compatible
+// version.
+// diff 7.x, glob 10.x, minimatch 9.x, and serialize-javascript 6.x have no patched release, so they
+// move to the next patched major.
 plugins.withType<NodeJsRootPlugin> {
   configure<NpmExtension> {
+    override("body-parser@1", "^1.20.9")
+    override("body-parser@2", "^2.4.0")
     override("brace-expansion@1", "^1.1.21")
     override("brace-expansion@2", "^2.1.7")
     override("compression", "^1.8.2")
     override("cross-spawn", "^7.1.0")
+    override("diff@7", "^8.0.3")
     override("engine.io", "^6.6.7")
     override("fast-uri", "^3.1.9")
+    override("flatted", "^3.4.2")
+    override("follow-redirects", "^1.15.12")
+    override("glob@10", "^14.0.6")
     override("http-proxy-middleware", "^4.2.1")
     override("js-yaml", "^4.3.2")
     override("launch-editor", "^2.14.2")
+    override("lodash", "^4.17.24")
     override("minimatch@9", "^11.0.8")
+    override("picomatch@2", "^2.3.2")
     override("proxy-addr", "^2.0.8")
     override("qs", "^6.16.1")
     override("serialize-javascript", "^7.1.3")
@@ -134,6 +143,8 @@ plugins.withType<NodeJsRootPlugin> {
     override("socket.io-parser", "^4.2.7")
     override("source-map-js", "^1.2.2")
     override("terser", "^5.51.3")
+    override("tmp", "^0.2.6")
+    override("ua-parser-js@0", "^0.7.33")
     override("webpack-dev-middleware", "^8.3.0")
     override("ws@8", "^8.21.0")
   }
