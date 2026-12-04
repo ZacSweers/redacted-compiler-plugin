@@ -66,7 +66,7 @@ set_version() {
 
 # Both the release and the following snapshot have versioned JS and Wasm packages.
 regenerate() {
-    ./gradlew kotlinUpgradePackageLock kotlinWasmUpgradePackageLock apiDump --rerun-tasks --no-build-cache --no-configuration-cache
+    ./gradlew kotlinUpgradePackageLock kotlinWasmUpgradePackageLock apiDump :redacted-compiler-plugin-gradle:apiDump --rerun-tasks --no-build-cache --no-configuration-cache
     git add -- kotlin-js-store ':(glob)**/api/*.api'
 }
 

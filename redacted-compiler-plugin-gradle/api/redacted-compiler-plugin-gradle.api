@@ -5,7 +5,6 @@ public final class dev/zacsweers/redacted/gradle/RedactedGradleSubplugin : org/j
 	public fun applyToCompilation (Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilation;)Lorg/gradle/api/provider/Provider;
 	public fun getCompilerPluginId ()Ljava/lang/String;
 	public fun getPluginArtifact ()Lorg/jetbrains/kotlin/gradle/plugin/SubpluginArtifact;
-	public fun getPluginArtifactForNative ()Lorg/jetbrains/kotlin/gradle/plugin/SubpluginArtifact;
 	public fun isApplicable (Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilation;)Z
 }
 
@@ -13,6 +12,9 @@ public abstract class dev/zacsweers/redacted/gradle/RedactedPluginExtension {
 	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
 	public final fun getEnabled ()Lorg/gradle/api/provider/Property;
 	public final fun getRedactedAnnotation ()Lorg/gradle/api/provider/Property;
+	public final fun getRedactedAnnotations ()Lorg/gradle/api/provider/SetProperty;
 	public final fun getReplacementString ()Lorg/gradle/api/provider/Property;
+	public final fun getUnredactedAnnotation ()Lorg/gradle/api/provider/Property;
+	public final fun getUnredactedAnnotations ()Lorg/gradle/api/provider/SetProperty;
 }
 
