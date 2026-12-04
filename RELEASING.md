@@ -1,6 +1,7 @@
 Releasing
 =========
 
-1. Update the `CHANGELOG.md` for the impending release.
-2. Run `./release.sh (--patch|--minor|--major)`.
-3. Publish the release on the repo's releases tab.
+1. Add the release notes under `Unreleased` in `CHANGELOG.md` and commit them.
+2. From a clean, up-to-date `main`, authenticate with `gh auth login` and run `./release.sh` for a patch release. You can also pass an explicit version, `--minor`, or `--major`.
+
+The script dates the changelog entry, tags and publishes the release, then sets the next minor snapshot version. It regenerates the JS and Wasm package locks and API dumps for both versions. It pushes both commits and the tag, then creates a GitHub Release with the changelog entry and GitHub’s generated notes.
