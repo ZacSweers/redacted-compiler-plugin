@@ -12,6 +12,7 @@ plugins {
   `java-gradle-plugin`
   alias(libs.plugins.dokka)
   alias(libs.plugins.mavenPublish)
+  alias(libs.plugins.binaryCompatibilityValidator)
   alias(libs.plugins.buildConfig)
 }
 
