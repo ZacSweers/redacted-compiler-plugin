@@ -12,6 +12,10 @@ pluginManagement {
 dependencyResolutionManagement {
   repositories {
     google()
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+      content { includeGroup("dev.zacsweers.metro") }
+      mavenContent { snapshotsOnly() }
+    }
     mavenCentral()
   }
 }

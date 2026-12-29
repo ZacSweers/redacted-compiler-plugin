@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 package dev.zacsweers.redacted.compiler.fir
 
+import dev.zacsweers.metro.compiler.compat.CompatContext
 import dev.zacsweers.redacted.compiler.firstNotNullResult
 import dev.zacsweers.redacted.compiler.unsafeLazy
 import org.jetbrains.kotlin.descriptors.isEnumEntry
 import org.jetbrains.kotlin.descriptors.isObject
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassChecker
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationStatus
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.processAllDeclarations
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
@@ -25,7 +26,6 @@ import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isExtension
 import org.jetbrains.kotlin.fir.declarations.utils.isExternal
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
-import org.jetbrains.kotlin.fir.declarations.utils.isInlineOrValue
 import org.jetbrains.kotlin.fir.declarations.utils.nameOrSpecialName
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
@@ -60,7 +60,8 @@ internal class FirRedactedCheckers(session: FirSession) : FirAdditionalCheckersE
     }
 }
 
-internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.Common) {
+internal object FirRedactedDeclarationChecker :
+  FirClassChecker(MppCheckerKind.Common), CompatContext by RedactedDiagnostics.compat {
   private class RedactedSupertype(
     val ref: FirTypeRef,
     val clazz: ConeClassLikeType,
@@ -130,7 +131,7 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
 
     if (classIsRedacted || redactedSupertype != null || classIsUnRedacted || anyRedacted) {
       if (customToStringFunction != null) {
-        reporter.reportOn(
+        reporter.reportOnCompat(
           customToStringFunction.source,
           RedactedDiagnostics.REDACTED_ERROR,
           "@${redactedName()} is only supported on data or value classes that do *not* have a custom toString() function. Please remove the function or remove the @${redactedName()} annotations.",
@@ -142,15 +143,15 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
           declaration.isEnumClass ||
           declaration.classKind.isEnumEntry
       ) {
-        reporter.reportOn(
+        reporter.reportOnCompat(
           declaration.source,
           RedactedDiagnostics.REDACTED_ERROR,
           "@${redactedName()} does not support enum classes or entries!",
         )
         return
       }
-      if (declaration.isFinal && !(declaration.status.isData || declaration.isInlineOrValue)) {
-        reporter.reportOn(
+      if (declaration.isFinal && !(declaration.isDataCompat || declaration.isValueCompat)) {
+        reporter.reportOnCompat(
           declaration.source,
           RedactedDiagnostics.REDACTED_ERROR,
           "@${redactedName()} is only supported on data or value classes!",
@@ -158,7 +159,7 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
         return
       }
       if (declaration.hasRedundantValuePropertyAnnotation(classIsRedacted, anyRedacted, properties)) {
-        reporter.reportOn(
+        reporter.reportOnCompat(
           declaration.source,
           RedactedDiagnostics.REDACTED_ERROR,
           "@${redactedName()} is redundant on value class properties, just annotate the class instead.",
@@ -168,14 +169,14 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
       if (declaration.classKind.isObject) {
         if (redactedSupertype == null) {
           val classAnnotation = classRedactedAnnotations.first().first
-          reporter.reportOn(
+          reporter.reportOnCompat(
             classAnnotation.source,
             RedactedDiagnostics.REDACTED_ERROR,
             "@${classAnnotation.toAnnotationClassIdSafe(context.session)?.shortClassName?.asString()} is useless on object classes.",
           )
           return
         } else if (classIsUnRedacted) {
-          reporter.reportOn(
+          reporter.reportOnCompat(
             classUnRedactedAnnotations.firstOrNull()?.first?.source,
             RedactedDiagnostics.REDACTED_ERROR,
             "@${unRedactedName()} is useless on object classes.",
@@ -184,7 +185,7 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
         }
       }
       if (classIsRedacted && classIsUnRedacted) {
-        reporter.reportOn(
+        reporter.reportOnCompat(
           declaration.source,
           RedactedDiagnostics.REDACTED_ERROR,
           "@${redactedName()} and @${unRedactedName()} cannot be applied to a single class.",
@@ -192,7 +193,7 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
         return
       }
       if (classIsUnRedacted && redactedSupertype == null) {
-        reporter.reportOn(
+        reporter.reportOnCompat(
           declaration.source,
           RedactedDiagnostics.REDACTED_ERROR,
           "@${unRedactedName()} cannot be applied to a class unless a supertype is marked @${redactedName()}.",
@@ -200,7 +201,7 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
         return
       }
       if (anyUnredacted && (!classIsRedacted && redactedSupertype == null)) {
-        reporter.reportOn(
+        reporter.reportOnCompat(
           declaration.source,
           RedactedDiagnostics.REDACTED_ERROR,
           "@${unRedactedName()} should only be applied to properties in a class or a supertype is marked @${redactedName()}.",
@@ -231,21 +232,21 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
         }
 
         if (classIsRedacted) {
-          reporter.reportOn(
+          reporter.reportOnCompat(
             classRedactedAnnotations.first().first.source,
             RedactedDiagnostics.REDACTED_ERROR,
             message,
           )
         } else {
           // Supertype
-          reporter.reportOn(
+          reporter.reportOnCompat(
             redactedSupertype?.ref?.source,
             RedactedDiagnostics.REDACTED_ERROR,
             message,
           )
         }
         for ((_, annotationAndId) in redactedProperties) {
-          reporter.reportOn(
+          reporter.reportOnCompat(
             annotationAndId.first.source,
             RedactedDiagnostics.REDACTED_ERROR,
             message,
@@ -296,12 +297,27 @@ internal object FirRedactedDeclarationChecker : FirClassChecker(MppCheckerKind.C
     anyPropertyRedacted: Boolean,
     properties: List<FirPropertySymbol>,
   ): Boolean {
-    if (!isInlineOrValue) return false
+    if (!isValueCompat) return false
     if (classIsRedacted) return false
     if (!anyPropertyRedacted) return false
     val constructorPropertyCount = properties.count { it.fromPrimaryConstructor }
     return constructorPropertyCount == 1
   }
+
+  // Kotlin 2.5.20 moved class flags to FirClassLikeDeclarationStatus.
+  private val legacyStatus =
+    FirDeclarationStatus::class.java.declaredMethods.associateBy { it.name }
+
+  private val FirClass.isDataCompat: Boolean
+    get() = legacyStatus["isData"]?.invoke(symbol.rawClassStatusCompat) as Boolean? ?: status.isData
+
+  private val FirClass.isValueCompat: Boolean
+    get() {
+      val isValue = legacyStatus["isValue"] ?: return status.isValue
+      val flags = symbol.rawClassStatusCompat
+      return isValue.invoke(flags) as Boolean ||
+        legacyStatus.getValue("isInline").invoke(flags) as Boolean
+    }
 
   private val FirClass.isInstantiableEnum: Boolean
     get() = isEnumClass && !isExpect && !isExternal
